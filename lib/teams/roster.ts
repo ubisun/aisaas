@@ -32,31 +32,50 @@ export type Duty = {
 
 export const ROSTER: Record<Department, Duty> = {
   /**
-   * Back on duty 2026-08-30, after credit was added. It was stood down for one
-   * day because it could not produce anything, not because of what it cost --
-   * generate and translate come to about $0.11 a session, the cheapest work the
-   * company does.
+   * Stood down 2026-12-24, together with the trading desk.
    *
-   * It is back first, and deliberately before the trading desk starts placing
-   * orders, because the sector view it produces is the only input that tells
-   * `agent-v1` apart from the rule-based desk beside it. Without it that
-   * strategy is a model re-ranking a table the screen has already ranked, and
-   * judging it on that would be judging it at its worst.
+   * Nothing is wrong with it -- it ran every session from 08-30 to 12-23 and
+   * cost about $0.11 a day. It is stood down because its only consumer is the
+   * trading desk: the sector outlook exists to tell `agent-v1` apart from the
+   * rule-based desk beside it, and with the desk stood down the report is
+   * written for nobody.
    *
-   * The next run is 22:00 UTC Monday, which is 07:00 KST Tuesday and reports
-   * Monday's US session -- in place for Tuesday's open, which is when the desk
-   * first trades for real.
+   * It goes back on duty with the desk, and deliberately one session earlier
+   * -- `openSession` records the age of the outlook it trades on, and a desk
+   * that opens before the first report has run is a morning traded blind.
    */
   "market-report": {
-    onDuty: true,
-    since: "2026-08-30",
-    note: "Daily US close report; the trading desk reads its sector view.",
+    onDuty: false,
+    since: "2026-12-24",
+    note: "Stood down with the trading desk; its only reader is off duty.",
   },
 
+  /**
+   * Stood down 2026-12-24. The paper account's 모의투자 registration lapsed:
+   * Korea Investment answers `inquire-balance` with rt_cd=1 "모의투자
+   * 신청내역을 확인하세요", which is a refusal after a successful
+   * authentication -- the app key still works, the account is simply no
+   * longer enrolled.
+   *
+   * Every morning since has opened a run, failed every tick in silence, and
+   * announced itself once at the 15:15 close. Standing the desk down stops
+   * all of it: no run is claimed, so `findTodayRun` finds nothing and the
+   * ticks, the close and the watcher chain are all no-ops.
+   *
+   * The order of repair is deliberate. The strategy is being reworked first,
+   * and only then are paper credentials re-issued -- re-enrolling now would
+   * buy a fresh account for a desk that is about to be rewritten, and the
+   * registration would likely lapse again before it traded.
+   *
+   * Note for whoever brings it back: if the re-issue produces a new app key,
+   * clear the cached token as well (`delete from kis_tokens where
+   * environment = 'demo'`). `accessToken` keys its cache by environment
+   * alone, so a token minted with the retired key is served until it expires.
+   */
   trading: {
-    onDuty: true,
-    since: "2026-07-26",
-    note: "Paper-account morning session.",
+    onDuty: false,
+    since: "2026-12-24",
+    note: "Stood down; paper registration lapsed and the strategy is being reworked.",
   },
 
   /**
